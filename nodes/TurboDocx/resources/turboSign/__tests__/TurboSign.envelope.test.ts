@@ -56,6 +56,43 @@ describe('TurboSign response envelopes', () => {
 		expect(items[0].json).toEqual({ success: true, recipientCount: 1 });
 	});
 
+	// Fix signer email: a bounced signer's address is corrected, the old link revoked, a fresh request sent on their turn.
+	it('changeRecipientEmail PATCHes the new address and returns the result flat', async () => {
+		const { ctx, http } = run(
+			{
+				operation: 'changeRecipientEmail',
+				documentId: 'doc-1',
+				recipientId: 'r-1',
+				email: 'dana@example.com',
+			},
+			{
+				data: {
+					recipientId: 'r-1',
+					email: 'dana@example.com',
+					resent: false,
+					notResentReason: 'not_their_turn',
+				},
+			},
+		);
+
+		const [items] = await TurboDocx.prototype.execute.call(ctx);
+
+		expect(items[0].json).toEqual({
+			recipientId: 'r-1',
+			email: 'dana@example.com',
+			resent: false,
+			notResentReason: 'not_their_turn',
+		});
+		expect(http).toHaveBeenCalledWith(
+			'turboDocxApi',
+			expect.objectContaining({
+				method: 'PATCH',
+				url: expect.stringMatching(/\/turbosign\/documents\/doc-1\/recipients\/r-1\/email$/),
+				body: { email: 'dana@example.com' },
+			}),
+		);
+	});
+
 	it('getAuditTrail exposes auditTrail at the top level', async () => {
 		const { ctx } = run(
 			{ operation: 'getAuditTrail', documentId: 'doc-1' },

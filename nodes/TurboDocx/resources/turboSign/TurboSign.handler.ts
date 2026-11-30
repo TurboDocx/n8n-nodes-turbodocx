@@ -357,6 +357,23 @@ export async function executeTurboSign(
 		return [{ json: result }];
 	}
 
+	if (operation === 'changeRecipientEmail') {
+		const documentId = ctx.getNodeParameter('documentId', i) as string;
+		const recipientId = ctx.getNodeParameter('recipientId', i) as string;
+		const email = ctx.getNodeParameter('email', i) as string;
+		const result = await turboDocxApiRequest(
+			ctx,
+			{
+				method: 'PATCH',
+				endpoint: `/turbosign/documents/${documentId}/recipients/${recipientId}/email`,
+				body: { email },
+				unwrap: 'smart',
+			},
+			i,
+		);
+		return [{ json: result }];
+	}
+
 	if (operation === 'sendReminder') {
 		const documentId = ctx.getNodeParameter('documentId', i) as string;
 		const recipientIds = ctx.getNodeParameter('reminderRecipientIds', i, '') as string;
