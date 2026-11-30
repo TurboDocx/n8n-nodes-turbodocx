@@ -26,6 +26,7 @@ const BACKEND_EVENTS = [
 	'signature.document.completed',
 	'signature.document.finalization_failed',
 	'signature.document.voided',
+	'signature.recipient.email_bounced',
 ];
 
 /** Every `events` multiOptions field in a property list. */

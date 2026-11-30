@@ -21,6 +21,13 @@ export const turboSignOperations: INodeProperties[] = [
 				action: 'Download signed document',
 			},
 			{
+				name: 'Fix Signer Email',
+				value: 'changeRecipientEmail',
+				description:
+					"Correct a signer's email address (e.g. after it bounced): the old link stops working and they get a fresh request when it is their turn",
+				action: 'Fix a signer email address',
+			},
+			{
 				name: 'Get Audit Trail',
 				value: 'getAuditTrail',
 				description: 'Get the tamper-evident audit trail for a signature document',
@@ -448,6 +455,7 @@ export const turboSignFields: INodeProperties[] = [
 					'resendEmail',
 					'sendReminder',
 					'getAuditTrail',
+					'changeRecipientEmail',
 				],
 			},
 		},
@@ -492,6 +500,39 @@ export const turboSignFields: INodeProperties[] = [
 		required: true,
 		placeholder: '["5f673f37-9912-4e72-85aa-8f3649760f6b"]',
 		hint: 'Example: ["5f673f37-9912-4e72-85aa-8f3649760f6b"]',
+	},
+
+	// ===============================
+	// Fix Signer Email Fields
+	// ===============================
+	{
+		displayName: 'Recipient ID',
+		name: 'recipientId',
+		type: 'string',
+		displayOptions: {
+			show: {
+				resource: RESOURCE,
+				operation: ['changeRecipientEmail'],
+			},
+		},
+		default: '',
+		description: 'UUID of the signer whose address is wrong (from Get Recipients)',
+		required: true,
+	},
+	{
+		displayName: 'New Email',
+		name: 'email',
+		type: 'string',
+		placeholder: 'name@email.com',
+		displayOptions: {
+			show: {
+				resource: RESOURCE,
+				operation: ['changeRecipientEmail'],
+			},
+		},
+		default: '',
+		description: 'The corrected address. Only a signer who has not signed can be changed.',
+		required: true,
 	},
 
 	// ===============================
