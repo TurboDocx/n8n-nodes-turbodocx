@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Quote → Mark as Accepted**: marks a quote that is signed but still Sent as accepted. Quotes now also
+  return `signatureStatus`, `signatureExpiresAt`, `signatureCompletedAt`, `acceptedAt`, `acceptedAfterExpiry`
+  and `acceptedBy`. The API refuses to void, decline, renew or delete a signed Sent quote (400); mark it
+  as accepted first.
 - **TurboQuote list sorting.** Every TurboQuote Get Many (quotes, products, price books, bundles,
   companies, a company's contacts, contacts, quote types) has a **Sort** option. Left out, each list
   keeps its usual order.
