@@ -401,6 +401,16 @@ async function executeQuoteResource(
 		return [{ json: result }];
 	}
 
+	if (operation === 'markAsAccepted') {
+		const quoteId = ctx.getNodeParameter('quoteId', i) as string;
+		const result = await turboDocxApiRequest(
+			ctx,
+			{ method: 'POST', endpoint: `/v1/quotes/${quoteId}/accept`, body: {}, unwrap: 'result' },
+			i,
+		);
+		return [{ json: result }];
+	}
+
 	if (operation === 'void') {
 		const quoteId = ctx.getNodeParameter('quoteId', i) as string;
 		// Void keeps its own required field — only decline's reason became optional.

@@ -125,6 +125,7 @@ Each POSTs `{ rows }` and returns a single partial-success `BulkImportResult`
 | `sendQuoteWithDeliverable(id, req)` | POST `/v1/quotes/{id}/send-with-deliverable` | quote / `sendWithDeliverable` | ✅ |
 | `declineQuote(id, req)` | POST `/v1/quotes/{id}/decline` | quote / `decline` | ✅ |
 | `voidQuote(id, req)` | POST `/v1/quotes/{id}/void` | quote / `void` | ✅ |
+| `acceptQuote(id)` | POST `/v1/quotes/{id}/accept` | quote / `markAsAccepted` | ✅ |
 | `handleExpiredQuote(id, req)` | POST `/v1/quotes/{id}/handle-expired-sent` | quote / `handleExpired` | ✅ |
 | `createAndSend(req)` | macro (create→items→bundle→send) | quote / `createAndSend` | ✅ |
 

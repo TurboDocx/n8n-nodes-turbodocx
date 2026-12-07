@@ -137,6 +137,12 @@ export const quoteOperations: INodeProperties[] = [
 				action: 'Handle an expired quote',
 			},
 			{
+				name: 'Mark as Accepted',
+				value: 'markAsAccepted',
+				description: 'Mark a signed quote that is still Sent as accepted. Refused when it is already accepted or its signature is not complete.',
+				action: 'Mark a quote as accepted',
+			},
+			{
 				name: 'Remove Price Book',
 				value: 'removePriceBook',
 				description: 'Remove the applied price book from a quote',
@@ -198,6 +204,7 @@ const quoteIdField: INodeProperties = {
 				'decline',
 				'void',
 				'handleExpired',
+				'markAsAccepted',
 			],
 		},
 	},
