@@ -1,4 +1,4 @@
-[![TurboDocx](./banner.png)](https://www.turbodocx.com)
+[![TurboDocx for n8n](./banner.png)](https://www.turbodocx.com)
 
 @turbodocx/n8n-nodes-turbodocx
 ====================
