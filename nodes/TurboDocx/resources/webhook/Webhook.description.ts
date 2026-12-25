@@ -126,6 +126,12 @@ const EVENT_OPTIONS = [
 		value: 'signature.document.voided',
 		description: 'The document is voided or cancelled',
 	},
+	{
+		name: 'Signature Recipient Email Not Delivered',
+		value: 'signature.recipient.email_bounced',
+		description:
+			"A signer's signing email bounced, was blocked, or was reported as spam. Fix the address with the Fix Signer Email operation.",
+	},
 ];
 
 export const webhookFields: INodeProperties[] = [

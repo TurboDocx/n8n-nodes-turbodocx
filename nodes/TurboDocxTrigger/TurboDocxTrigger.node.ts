@@ -164,6 +164,12 @@ export class TurboDocxTrigger implements INodeType {
 						value: 'signature.document.voided',
 						description: 'The document is voided or cancelled',
 					},
+					{
+						name: 'Email Not Delivered',
+						value: 'signature.recipient.email_bounced',
+						description:
+							"A signer's signing email bounced, was blocked, or was reported as spam. The payload has document_id, title, recipient_id, recipient_email, recipient_name, delivery_status and reason.",
+					},
 				],
 			},
 			{
