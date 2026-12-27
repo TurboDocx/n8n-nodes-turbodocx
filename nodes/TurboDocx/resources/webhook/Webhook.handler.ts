@@ -23,7 +23,9 @@ export async function executeWebhook(
 		) as string[];
 		const events = ctx.getNodeParameter('events', i, []) as string[];
 
-		const body: IDataObject = { name: SIGNATURE, urls, events };
+		const additionalFields = ctx.getNodeParameter('additionalFields', i, {}) as IDataObject;
+		// Spread keeps `legacyFormat` out of the body unless the person set it.
+		const body: IDataObject = { name: SIGNATURE, urls, events, ...additionalFields };
 		const result = await turboDocxApiRequest(
 			ctx,
 			{ method: 'POST', endpoint: '/api/webhooks', body, unwrap: 'data' },
@@ -56,6 +58,7 @@ export async function executeWebhook(
 			body.events = updateFields.events as string[];
 		}
 		if (updateFields.isActive !== undefined) body.isActive = updateFields.isActive;
+		if (updateFields.legacyFormat !== undefined) body.legacyFormat = updateFields.legacyFormat;
 
 		const result = await turboDocxApiRequest(
 			ctx,

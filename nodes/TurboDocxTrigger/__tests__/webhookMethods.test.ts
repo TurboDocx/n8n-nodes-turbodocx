@@ -12,6 +12,7 @@ interface MockHookOpts {
 	responses: Array<{ statusCode?: number; body?: unknown }>;
 	staticData?: Record<string, unknown>;
 	webhookUrl?: string;
+	events?: string[];
 }
 
 function makeHookCtx(opts: MockHookOpts) {
@@ -20,13 +21,13 @@ function makeHookCtx(opts: MockHookOpts) {
 	const staticData = opts.staticData ?? {};
 	const ctx = {
 		getNodeWebhookUrl: () => opts.webhookUrl ?? 'https://n8n.example.com/webhook/sig',
-		getNodeParameter: (name: string, fallback?: unknown) => (name === 'events' ? [] : fallback),
+		getNodeParameter: (name: string, fallback?: unknown) => (name === 'events' ? (opts.events ?? []) : fallback),
 		getWorkflowStaticData: () => staticData,
 		getNode: () => ({ name: 'TurboDocxTrigger' }),
 		getCredentials: async () => ({ baseUrl: 'https://api.example.com' }),
 		helpers: { httpRequestWithAuthentication: http },
 	} as unknown as IHookFunctions;
-	return { ctx, staticData };
+	return { ctx, staticData, http };
 }
 
 const create = new TurboDocxTrigger().webhookMethods.default.create;
@@ -56,5 +57,42 @@ describe('TurboDocxTrigger webhook create() surfaces non-2xx registration failur
 		});
 		await expect(create.call(ctx)).resolves.toBe(true);
 		expect(staticData.secret).toBe('wh-secret');
+	});
+});
+
+describe('TurboDocxTrigger webhook create() and payload versions', () => {
+	it('does not subscribe one event twice when the existing webhook spells it in camelCase', async () => {
+		const { ctx, http } = makeHookCtx({
+			events: ['signature.document.recipient_signed', 'signature.document.completed'],
+			responses: [
+				{
+					statusCode: 200,
+					body: { data: { urls: [], events: ['signature.document.recipientSigned'] } },
+				},
+				{ statusCode: 200, body: {} },
+			],
+		});
+
+		await create.call(ctx);
+
+		// Exact body: also proves `legacyFormat` is never sent (an older API rejects unknown keys).
+		expect(http.mock.calls[1][1].body).toEqual({
+			urls: ['https://n8n.example.com/webhook/sig'],
+			events: ['signature.document.recipient_signed', 'signature.document.completed'],
+			isActive: true,
+		});
+	});
+
+	it('never sends legacyFormat when creating the webhook', async () => {
+		const { ctx, http } = makeHookCtx({
+			responses: [
+				{ statusCode: 404, body: {} },
+				{ statusCode: 201, body: { data: { secret: 's' } } },
+			],
+		});
+
+		await create.call(ctx);
+
+		expect(http.mock.calls[1][1].body).not.toHaveProperty('legacyFormat');
 	});
 });
