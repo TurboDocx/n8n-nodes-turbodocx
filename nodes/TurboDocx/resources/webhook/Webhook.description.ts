@@ -79,6 +79,24 @@ export const webhookOperations: INodeProperties[] = [
 	},
 ];
 
+/** `legacyFormat` as the API names it: true is payload v1, false is v2. */
+const PAYLOAD_VERSION: INodeProperties = {
+	displayName: 'Payload Version',
+	name: 'legacyFormat',
+	type: 'options',
+	default: true,
+	description:
+		'Format of the payloads this webhook receives. Version 1 uses snake_case field and event names and is the default. Version 2 uses camelCase. Requires a TurboDocx API that supports webhook payload versions.',
+	options: [
+		{
+			name: 'Version 1 (Default)',
+			value: true,
+			description: 'Field and event names in snake_case',
+		},
+		{ name: 'Version 2', value: false, description: 'Field and event names in camelCase' },
+	],
+};
+
 /**
  * The subscribable signature events, in lifecycle order.
  *
@@ -159,6 +177,18 @@ export const webhookFields: INodeProperties[] = [
 		},
 	},
 
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: {
+			show: { resource: RESOURCE, operation: ['create'] },
+		},
+		options: [PAYLOAD_VERSION],
+	},
+
 	// ===============================
 	// Update
 	// ===============================
@@ -187,6 +217,7 @@ export const webhookFields: INodeProperties[] = [
 				description: 'Replacement set of signature events to subscribe to',
 				options: EVENT_OPTIONS,
 			},
+			PAYLOAD_VERSION,
 			{
 				displayName: 'URLs',
 				name: 'urls',

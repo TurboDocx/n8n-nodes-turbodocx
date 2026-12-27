@@ -87,3 +87,30 @@ describe('TurboDocxTrigger.webhook response handling', () => {
 		expect(result.workflowData).toBeDefined();
 	});
 });
+
+describe('TurboDocxTrigger.webhook payload versions', () => {
+	const events = [
+		'signature.document.recipient_signed',
+		'signature.document.finalization_failed',
+	];
+
+	it.each(['signature.document.recipientSigned', 'signature.document.finalizationFailed'])(
+		'runs the workflow for the v2 event %s and passes the body through unchanged',
+		async (event) => {
+			const body = { event, eventId: 'e1', version: '2.0', data: { documentId: 'd1' } };
+			const { ctx } = makeWebhookCtx({ body, events, options: { verifySignature: false } });
+			const result = await TurboDocxTrigger.prototype.webhook.call(ctx);
+			expect(result.workflowData).toEqual([[{ json: body }]]);
+		},
+	);
+
+	it('still ignores an unsubscribed v2 event', async () => {
+		const { ctx } = makeWebhookCtx({
+			body: { event: 'signature.document.recipientSigned' },
+			events: ['signature.document.completed'],
+			options: { verifySignature: false },
+		});
+		const result = await TurboDocxTrigger.prototype.webhook.call(ctx);
+		expect(result).toEqual({});
+	});
+});

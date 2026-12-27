@@ -120,6 +120,8 @@ Full CPQ surface, modelled as several resources for an intuitive UX:
 | **Webhook** (action) | Manage the org signature webhook: Create, Get, Update, Delete, Test, Notify, Regenerate Secret, List Deliveries, Replay Delivery, Get Stats |
 | **TurboDocx Trigger** (trigger node) | Starts a workflow on `signature.document.completed` / `signature.document.voided`. Auto-registers the webhook on activation, verifies the HMAC signature on every delivery, and cleans up on deactivation. |
 
+**Payload versions:** the Webhook resource's Create and Update operations can set **Payload Version**: v1 (snake_case, the default) or v2 (camelCase). This needs a TurboDocx API that supports webhook payload versions. The TurboDocx Trigger works with both and passes each payload through as received, so field names in your workflow follow the webhook's version (for example `event_id` in v1, `eventId` in v2). Update your expressions when you switch versions.
+
 ### TurboPartner
 
 Provision and manage customer organizations from a partner account — including each tenant's TurboSign display preferences, so signature appearance can be set per org without logging into its settings UI. **Requires the separate "TurboDocx Partner API" credential** (a `TDXP-` partner key + partner ID).

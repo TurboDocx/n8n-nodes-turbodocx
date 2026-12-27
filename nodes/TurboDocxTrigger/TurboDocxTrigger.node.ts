@@ -65,6 +65,10 @@ async function apiRequest(
 const isSuccess = (statusCode?: number): boolean =>
 	statusCode !== undefined && statusCode >= 200 && statusCode < 300;
 
+/** A v2 webhook spells event names in camelCase; this node's options are the snake_case (v1) names. */
+const toSnakeCase = (name: string): string =>
+	name.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`);
+
 // n8n verification finding #2: a trigger cannot be invoked as an AI tool, so it must not carry
 // `usableAsTool`. The type only permits `true` (not `false`), and omitting it trips the
 // community-node lint rule, so the rule is disabled here with that justification.
@@ -77,7 +81,8 @@ export class TurboDocxTrigger implements INodeType {
 		group: ['trigger'],
 		version: 1,
 		subtitle: '=Signature events',
-		description: 'Starts a workflow when a TurboSign signature event occurs',
+		description:
+			"Starts a workflow when a TurboSign signature event occurs. Payload field names follow the webhook's version: snake_case for v1, camelCase for v2.",
 		defaults: {
 			// No space. n8n builds the production webhook path as
 			// `{workflowId}/{nodeName.toLowerCase()}/{path}`, so a space here is stored
@@ -226,7 +231,7 @@ export class TurboDocxTrigger implements INodeType {
 					const existingUrls = (data.urls as string[]) ?? [];
 					const existingEvents = (data.events as string[]) ?? [];
 					const urls = Array.from(new Set([...existingUrls, webhookUrl]));
-					const mergedEvents = Array.from(new Set([...existingEvents, ...events]));
+					const mergedEvents = Array.from(new Set([...existingEvents, ...events].map(toSnakeCase)));
 					const patch = await apiRequest(this, 'PATCH', `/api/webhooks/${WEBHOOK_NAME}`, {
 						urls,
 						events: mergedEvents,
@@ -376,7 +381,7 @@ export class TurboDocxTrigger implements INodeType {
 		// returning noWebhookResponse without writing a response would hang the caller.
 		const eventType =
 			(bodyData.eventType as string) || (bodyData.event as string) || undefined;
-		if (eventType && subscribedEvents.length > 0 && !subscribedEvents.includes(eventType)) {
+		if (eventType && subscribedEvents.length > 0 && !subscribedEvents.map(toSnakeCase).includes(toSnakeCase(eventType))) {
 			return {};
 		}
 
